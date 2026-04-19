@@ -1,0 +1,28 @@
+import asyncio
+import websockets
+
+async def stream_audio():
+    uri = "ws://localhost:8000"
+    async with websockets.connect(uri) as websocket:
+        # Open the audio file and read it in chunks
+        with open("katiesteve.wav", "rb") as audio_file:
+            audio_data = audio_file.read(3200)
+            while audio_data:
+                print("sent")
+                await websocket.send(audio_data)
+                audio_data = audio_file.read(3200)
+        
+        # Close the stream
+        await websocket.send(b"")
+        
+        # Receive and print the transcribed text from the server
+        while True:
+            try:
+                print("receiving")
+                response = await websocket.recv()
+                print(f"Transcription: {response}")
+            except websockets.ConnectionClosed:
+                break
+
+if __name__ == "__main__":
+    asyncio.run(stream_audio())
